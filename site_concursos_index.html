@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PassaConcursos — Simulados e Questões</title>
+  <style>
+    :root{--bg:#f7f9fc;--card:#fff;--accent:#0b5fff;--muted:#6b7280}
+    *{box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+    body{margin:0;background:var(--bg);color:#111;line-height:1.5}
+    header{background:linear-gradient(90deg,#0b5fff22,transparent);padding:15px 20px;position:sticky;top:0;border-bottom:1px solid #e6eefb;z-index:100}
+    .container{max-width:1000px;margin:auto;padding:20px}
+    nav ul{list-style:none;display:flex;gap:10px;padding:0;margin:0;flex-wrap:wrap}
+    nav a{text-decoration:none;color:#111;padding:8px 10px;border-radius:8px}
+    nav a:hover{background:#eaf1ff}
+    h1,h2,h3{margin-top:0}
+    .card{background:var(--card);padding:16px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.05);margin-bottom:16px}
+    button{background:var(--accent);color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600}
+    button:hover{opacity:.9}
+    select,input{padding:8px;border:1px solid #e0e7ff;border-radius:8px}
+    .hidden{display:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
+      <strong>PassaConcursos</strong>
+      <nav>
+        <ul>
+          <li><a href="#home">Início</a></li>
+          <li><a href="#simulados">Simulados</a></li>
+          <li><a href="#questoes">Questões isoladas</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="home">
+      <div class="card">
+        <h1>Bem-vindo ao PassaConcursos</h1>
+        <p>Seu portal simples e gratuito para estudar para concursos públicos. Faça simulados completos ou resolva questões isoladas para praticar no seu ritmo.</p>
+      </div>
+    </section>
+
+    <section id="simulados">
+      <div class="card">
+        <h2>Simulados</h2>
+        <p>Teste seus conhecimentos com um simulado completo de 10 perguntas variadas.</p>
+        <button onclick="iniciarSimulado()">Iniciar simulado</button>
+        <div id="simuladoBox" class="hidden">
+          <h3 id="simPergunta"></h3>
+          <div id="simOpcoes"></div>
+          <button id="simProx" class="hidden" onclick="proximaPergunta()">Próxima</button>
+        </div>
+        <div id="simResultado" class="hidden"></div>
+      </div>
+    </section>
+
+    <section id="questoes">
+      <div class="card">
+        <h2>Questões isoladas</h2>
+        <p>Escolha uma matéria e pratique com perguntas rápidas.</p>
+        <select id="materiaSelect" onchange="mostrarQuestao()">
+          <option value="">Selecione uma matéria</option>
+          <option value="port">Português</option>
+          <option value="mat">Matemática</option>
+          <option value="dir">Direito</option>
+        </select>
+        <div id="questaoBox" class="hidden">
+          <h3 id="qPergunta"></h3>
+          <div id="qOpcoes"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container" style="text-align:center;color:var(--muted);padding:20px;">
+    © <span id="ano"></span> PassaConcursos — Simples, gratuito e acessível para todos.
+  </footer>
+
+  <script>
+    document.getElementById('ano').textContent=new Date().getFullYear();
+
+    // Banco de perguntas simples
+    const perguntasBase=[
+      {q:'A Constituição Federal foi promulgada em que ano?',opts:['1988','1990','1985'],a:0},
+      {q:'Quantos poderes existem na República Federativa do Brasil?',opts:['Três','Dois','Quatro'],a:0},
+      {q:'Qual é o plural de “cidadão”?',opts:['Cidadões','Cidadãos','Cidadães'],a:1},
+      {q:'Quanto é 15 + 8?',opts:['22','23','24'],a:1},
+      {q:'Direito Administrativo trata de:',opts:['Regras da iniciativa privada','Organização do Estado e servidores','Direito penal'],a:1}
+    ];
+
+    const questoesPorMateria={
+      port:[{q:'Qual é a forma correta: “houveram problemas” ou “houve problemas”?',opts:['Houveram problemas','Houve problemas'],a:1}],
+      mat:[{q:'Qual é a raiz quadrada de 49?',opts:['6','7','8'],a:1}],
+      dir:[{q:'A Constituição é considerada a:',opts:['Lei maior do país','Lei ordinária','Resolução'],a:0}]
+    };
+
+    // SIMULADO
+    let indice=0,acertos=0;
+    function iniciarSimulado(){
+      indice=0;acertos=0;
+      document.getElementById('simuladoBox').classList.remove('hidden');
+      document.getElementById('simResultado').classList.add('hidden');
+      proximaPergunta();
+    }
+
+    function proximaPergunta(){
+      const box=document.getElementById('simuladoBox');
+      const btnProx=document.getElementById('simProx');
+      if(indice>=perguntasBase.length){
+        box.classList.add('hidden');
+        const res=document.getElementById('simResultado');
+        res.classList.remove('hidden');
+        const pct=Math.round((acertos/perguntasBase.length)*100);
+        res.innerHTML=`<h3>Resultado do simulado</h3><p>Você acertou <strong>${acertos}</strong> de ${perguntasBase.length} perguntas.</p><p>Desempenho: <strong>${pct}%</strong>.</p><p>${pct>=70?'Excelente! Continue assim!':'Continue estudando, você está no caminho certo!'}</p>`;
+        return;
+      }
+      const p=perguntasBase[indice];
+      document.getElementById('simPergunta').textContent=p.q;
+      const opcoes=document.getElementById('simOpcoes');
+      opcoes.innerHTML='';
+      p.opts.forEach((txt,i)=>{
+        const b=document.createElement('button');b.textContent=txt;b.style.display='block';b.style.margin='8px 0';b.onclick=()=>{
+          if(i===p.a){alert('Correto!');acertos++;}else{alert('Errado.');}
+          indice++;proximaPergunta();
+        };
+        opcoes.appendChild(b);
+      });
+    }
+
+    // QUESTÕES ISOLADAS
+    function mostrarQuestao(){
+      const mat=document.getElementById('materiaSelect').value;
+      const box=document.getElementById('questaoBox');
+      if(!mat){box.classList.add('hidden');return;}
+      const lista=questoesPorMateria[mat];
+      const q=lista[Math.floor(Math.random()*lista.length)];
+      box.classList.remove('hidden');
+      document.getElementById('qPergunta').textContent=q.q;
+      const div=document.getElementById('qOpcoes');
+      div.innerHTML='';
+      q.opts.forEach((txt,i)=>{
+        const b=document.createElement('button');b.textContent=txt;b.style.display='block';b.style.margin='6px 0';b.onclick=()=>{
+          if(i===q.a)alert('Correto!');else alert('Errado.');mostrarQuestao();
+        };
+        div.appendChild(b);
+      });
+    }
+  </script>
+</body>
+</html>
